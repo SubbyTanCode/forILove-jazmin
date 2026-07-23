@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>For Jazmin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream: #ffeaf2;
+    --sage: #ffd3e2;
+    --sage-deep: #ffb8d2;
+    --gold: #ffd479;
+    --gold-soft: #ffe9b8;
+    --ink: #9c5b74;
+    --pink-deep: #d64f92;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0;
+    padding:0;
+    height:100%;
+    overflow:hidden;
+    background: var(--cream);
+  }
+
+  body{
+    font-family: 'Quicksand', sans-serif;
+  }
+
+  .page{
+    position:relative;
+    min-height:100dvh;
+    min-height:100vh;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:space-between;
+    padding: 6vh 6vw 5vh;
+    background:
+      radial-gradient(circle at 50% 28%, var(--sage) 0%, var(--cream) 62%),
+      linear-gradient(180deg, var(--cream) 0%, var(--sage-deep) 130%);
+    overflow:hidden;
+  }
+
+  /* ambient glow that lights up on click */
+  .glow{
+    position:absolute;
+    top: 30%;
+    left:50%;
+    width: 130vw;
+    height: 130vw;
+    max-width: 900px;
+    max-height: 900px;
+    transform: translate(-50%,-50%) scale(0.7);
+    background: radial-gradient(circle, rgba(255,212,121,0.55) 0%, rgba(255,212,121,0.22) 35%, rgba(255,212,121,0) 68%);
+    opacity:0;
+    transition: opacity 1.1s ease, transform 1.4s ease;
+    pointer-events:none;
+    z-index:0;
+  }
+  .page.active .glow{
+    opacity:1;
+    animation: glowPulse 3.2s ease-in-out infinite;
+  }
+  @keyframes glowPulse{
+    0%,100%{ transform: translate(-50%,-50%) scale(0.85); }
+    50%{ transform: translate(-50%,-50%) scale(1.05); }
+  }
+
+  .top-hint{
+    position:relative;
+    z-index:2;
+    font-family:'Quicksand', sans-serif;
+    font-weight:600;
+    font-size: clamp(12px, 3.4vw, 14px);
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color: var(--ink);
+    opacity:0.55;
+    transition: opacity 0.5s ease;
+    text-align:center;
+    min-height: 18px;
+  }
+  .page.active .top-hint{ opacity:0; }
+
+  /* ---------- FLOATING HEARTS ---------- */
+  .hearts{
+    position:absolute;
+    inset:0;
+    z-index:1;
+    overflow:hidden;
+    pointer-events:none;
+  }
+  .heart{
+    position:absolute;
+    bottom:-10%;
+    left: var(--l);
+    font-size: var(--s);
+    color:#ffffff;
+    opacity: var(--o);
+    filter: drop-shadow(0 2px 6px rgba(214,79,146,0.25));
+    animation: floatUp var(--dur) linear var(--delay) infinite;
+    will-change: transform, opacity;
+  }
+  @keyframes floatUp{
+    0%{ transform: translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    8%{ opacity: var(--o); }
+    50%{ transform: translateY(-58vh) translateX(var(--drift)) rotate(12deg); }
+    88%{ opacity: var(--o); }
+    100%{ transform: translateY(-116vh) translateX(calc(var(--drift) * -1)) rotate(-8deg); opacity:0; }
+  }
+
+  .scene{
+    position:relative;
+    z-index:2;
+    width:100%;
+    max-width: 460px;
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin: 2vh 0;
+  }
+
+  .stage{
+    position:relative;
+    width:100%;
+    max-width:380px;
+    aspect-ratio: 3 / 4.1;
+  }
+
+  /* ---------- LILY ---------- */
+  .lily-wrap{
+    position:absolute;
+    width: 42%;
+    right: 12%;
+    top: 14%;
+    z-index:1;
+    pointer-events:none;
+  }
+  .lily-wrap svg{ width:100%; height:auto; overflow:visible; display:block; }
+
+  #stemLeaf{
+    stroke-dasharray:1;
+    stroke-dashoffset:1;
+    transition: stroke-dashoffset 0.95s cubic-bezier(.4,0,.2,1);
+  }
+  #leafShape{
+    opacity:0;
+    transform: scale(0.4);
+    transform-box: fill-box;
+    transform-origin: 0% 100%;
+    transition: opacity .5s ease .45s, transform .5s ease .45s;
+  }
+  #flowerGroup{
+    opacity:0;
+    transform: scale(0.15) rotate(-18deg);
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transition: opacity .6s ease .68s, transform .75s cubic-bezier(.34,1.56,.64,1) .68s;
+  }
+
+  .stage.active #stemLeaf{ stroke-dashoffset:0; }
+  .stage.active #leafShape{ opacity:1; transform: scale(1); }
+  .stage.active #flowerGroup{ opacity:1; transform: scale(1) rotate(0deg); }
+
+  /* ---------- CHICK ---------- */
+  .chick-wrap{
+    position:absolute;
+    left: 0;
+    bottom: 4%;
+    z-index:3;
+    width:48%;
+    cursor:pointer;
+    -webkit-tap-highlight-color: transparent;
+    animation: breathe 3.6s ease-in-out infinite;
+    filter: drop-shadow(0 14px 18px rgba(120,110,60,0.22));
+  }
+  @keyframes breathe{
+    0%,100%{ transform: translateY(0) scale(1); }
+    50%{ transform: translateY(-3%) scale(1.015); }
+  }
+  .chick-wrap svg{ width:100%; height:auto; display:block; overflow:visible; }
+
+  #wingRight{
+    transform-origin: 236px 222px;
+    transition: transform 0.55s cubic-bezier(.34,1.56,.64,1);
+  }
+  .stage.active #wingRight{
+    transform: rotate(-43deg) translate(60px,-19px) scale(1.1);
+  }
+  #wingLeft{ transform-origin: 62px 222px; }
+
+  .message{
+    position:relative;
+    z-index:2;
+    text-align:center;
+    font-family: 'Dancing Script', cursive;
+    font-weight:700;
+    color: var(--pink-deep);
+    font-size: clamp(28px, 8vw, 42px);
+    line-height:1.15;
+    text-shadow: 0 2px 10px rgba(214,79,146,0.18);
+    padding-top: 1vh;
+  }
+
+  @media (min-width:520px){
+    .page{ padding: 5vh 6vw; }
+    .scene{ max-width: 420px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page" id="page">
+  <div class="glow"></div>
+  <div class="hearts" id="hearts"></div>
+
+  <div class="top-hint" id="hint">tap the chick</div>
+
+  <div class="scene">
+    <div class="stage" id="stage">
+
+      <!-- LILY (grows out on click) -->
+      <div class="lily-wrap">
+        <svg viewBox="0 0 260 480" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="petalGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="55%" stop-color="#f9c6de"/>
+              <stop offset="100%" stop-color="#e2589f"/>
+            </linearGradient>
+            <linearGradient id="stemGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4d9a55"/>
+              <stop offset="100%" stop-color="#2f7038"/>
+            </linearGradient>
+          </defs>
+
+          <!-- stem: starts at the wing, sweeps outward and up without doubling back -->
+          <path id="stemLeaf" pathLength="1" d="M38,468 C52,385 58,300 100,240 C130,197 158,178 192,140"
+                fill="none" stroke="url(#stemGrad)" stroke-width="9" stroke-linecap="round"/>
+
+          <!-- leaf, low on the stem, well clear of the chick -->
+          <path id="leafShape" d="M72,328 C32,336 16,370 6,396 C48,394 76,368 78,336 Z"
+                fill="#3c8a45"/>
+
+          <!-- flower, blooms after stem is drawn, out and up to the side -->
+          <g id="flowerGroup">
+            <g transform="translate(192,140)">
+              <!-- petals, biased away from the chick -->
+              <g fill="url(#petalGrad)" stroke="#c23e86" stroke-width="2.5" stroke-linejoin="round">
+                <path transform="rotate(15)"   d="M0,0 C10,-55 8,-115 0,-150 C-8,-115 -10,-55 0,0 Z"/>
+                <path transform="rotate(70)"  d="M0,0 C10,-50 6,-105 0,-138 C-8,-105 -10,-50 0,0 Z"/>
+                <path transform="rotate(125)" d="M0,0 C10,-50 6,-105 0,-138 C-8,-105 -10,-50 0,0 Z"/>
+                <path transform="rotate(-40)" d="M0,0 C10,-50 6,-105 0,-138 C-8,-105 -10,-50 0,0 Z"/>
+                <path transform="rotate(-95)" d="M0,0 C10,-50 6,-105 0,-138 C-8,-105 -10,-50 0,0 Z"/>
+                <path transform="rotate(178)" d="M0,0 C10,-52 8,-108 0,-142 C-8,-108 -10,-52 0,0 Z"/>
+              </g>
+              <!-- stamens -->
+              <g stroke="#e8965a" stroke-width="4" stroke-linecap="round">
+                <line x1="0" y1="0" x2="-18" y2="-58"/>
+                <line x1="0" y1="0" x2="-6" y2="-64"/>
+                <line x1="0" y1="0" x2="8" y2="-63"/>
+                <line x1="0" y1="0" x2="20" y2="-55"/>
+              </g>
+              <g fill="#e2712f">
+                <circle cx="-18" cy="-58" r="5"/>
+                <circle cx="-6" cy="-64" r="5"/>
+                <circle cx="8" cy="-63" r="5"/>
+                <circle cx="20" cy="-55" r="5"/>
+              </g>
+              <circle cx="0" cy="-4" r="7" fill="#f7d98c"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- CHICK -->
+      <div class="chick-wrap" id="chick" role="button" aria-label="Tap the chick">
+        <svg viewBox="0 0 300 360" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="bodyGrad" cx="38%" cy="30%" r="75%">
+              <stop offset="0%" stop-color="#fff3ad"/>
+              <stop offset="55%" stop-color="#ffd94d"/>
+              <stop offset="100%" stop-color="#f7b731"/>
+            </radialGradient>
+            <radialGradient id="headGrad" cx="38%" cy="30%" r="75%">
+              <stop offset="0%" stop-color="#fff6c2"/>
+              <stop offset="55%" stop-color="#ffe066"/>
+              <stop offset="100%" stop-color="#ffc93c"/>
+            </radialGradient>
+          </defs>
+
+          <!-- legs (behind body) -->
+          <g stroke="#f0932b" stroke-width="7" stroke-linecap="round" fill="none">
+            <line x1="126" y1="330" x2="122" y2="352"/>
+            <line x1="174" y1="330" x2="178" y2="352"/>
+          </g>
+          <g fill="#f0932b">
+            <path d="M104,352 L122,352 L140,358 L122,362 L104,358 Z"/>
+            <path d="M160,352 L178,352 L196,358 L178,362 L160,358 Z"/>
+          </g>
+
+          <!-- left wing -->
+          <g id="wingLeft" fill="#f7ab2f">
+            <path d="M64,222 C24,206 6,222 12,262 C34,270 60,258 74,236 Z"/>
+          </g>
+
+          <!-- body -->
+          <ellipse cx="150" cy="235" rx="98" ry="103" fill="url(#bodyGrad)"/>
+
+          <!-- right wing (this one lifts to present the lily) -->
+          <g id="wingRight" fill="#f7ab2f">
+            <path d="M236,222 C276,206 294,222 288,262 C266,270 240,258 226,236 Z"/>
+          </g>
+
+          <!-- head -->
+          <circle cx="150" cy="98" r="60" fill="url(#headGrad)"/>
+
+          <!-- eyes -->
+          <circle cx="128" cy="94" r="8" fill="#2c2c2c"/>
+          <circle cx="172" cy="94" r="8" fill="#2c2c2c"/>
+          <circle cx="125" cy="90.5" r="2.6" fill="#ffffff"/>
+          <circle cx="169" cy="90.5" r="2.6" fill="#ffffff"/>
+
+          <!-- beak (always visible) -->
+          <path d="M135,108 Q150,101 165,108 Q150,130 135,108 Z" fill="#f0932b"/>
+        </svg>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="message">I love you Jazmin</div>
+</div>
+
+<script>
+  const chick = document.getElementById('chick');
+  const stage = document.getElementById('stage');
+  const page = document.getElementById('page');
+  const hint = document.getElementById('hint');
+  let bloomed = false;
+
+  function toggleBloom(){
+    bloomed = !bloomed;
+    stage.classList.toggle('active', bloomed);
+    page.classList.toggle('active', bloomed);
+    if(bloomed){ hint.textContent = 'tap the chick'; }
+  }
+
+  chick.addEventListener('click', toggleBloom);
+  chick.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggleBloom(); }
+  });
+  chick.setAttribute('tabindex','0');
+
+  // floating hearts
+  const heartsContainer = document.getElementById('hearts');
+  const HEART_COUNT = 20;
+  for(let i=0; i<HEART_COUNT; i++){
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = '♥';
+    const left = Math.random()*94 + 3;
+    const size = (Math.random()*16 + 12).toFixed(0);
+    const dur = (Math.random()*10 + 10).toFixed(1);
+    const delay = (Math.random()*-20).toFixed(1);
+    const opacity = (Math.random()*0.4 + 0.45).toFixed(2);
+    const drift = (Math.random()*40 + 10).toFixed(0);
+    h.style.setProperty('--l', left + '%');
+    h.style.setProperty('--s', size + 'px');
+    h.style.setProperty('--dur', dur + 's');
+    h.style.setProperty('--delay', delay + 's');
+    h.style.setProperty('--o', opacity);
+    h.style.setProperty('--drift', drift + 'px');
+    heartsContainer.appendChild(h);
+  }
+</script>
+
+</body>
+</html>
